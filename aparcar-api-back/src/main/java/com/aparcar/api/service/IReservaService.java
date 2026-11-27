@@ -1,5 +1,6 @@
 package com.aparcar.api.service;
 
+import com.aparcar.api.dto.reserva.CocheraResponseDto;
 import com.aparcar.api.dto.reserva.ReservaRequestDto;
 import com.aparcar.api.dto.reserva.ReservaRecurrenteRequestDto;
 import com.aparcar.api.dto.reserva.ReservaResponseDto;
@@ -68,4 +69,22 @@ public interface IReservaService {
      *                                                                   ni el dueño de la reserva.
      */
     ReservaResponseDto cancelar(UUID id, String requesterEmail, boolean requesterIsAdmin);
+
+    /**
+     * 
+     * Validaciones
+     *
+     * @throws org.springframework.security.access.AccessDeniedException Si quien pide no es del personal.
+     */
+    List<CocheraResponseDto> cocherasParaReasignar(UUID id, boolean requesterIsPersonal);
+
+    /**
+     * 
+     *  Validaciones 
+     *
+     * @throws NotFoundException   Si la reserva o la cochera no existen.
+     * @throws ValidationException Si la reserva no se puede mover o la cochera no sirve.
+     * @throws org.springframework.security.access.AccessDeniedException Si quien pide no es del personal.
+     */
+    ReservaResponseDto reasignar(UUID id, UUID cocheraId, String requesterEmail, boolean requesterIsPersonal);
 }

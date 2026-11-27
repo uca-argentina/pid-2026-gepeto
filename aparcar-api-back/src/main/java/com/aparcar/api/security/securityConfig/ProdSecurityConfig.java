@@ -223,6 +223,9 @@ public class ProdSecurityConfig {
                         // va antes que la regla general de /api/v1/reservas/**.
                         .requestMatchers("/api/v1/reservas/recurrentes", "/api/v1/reservas/recurrentes/**")
                         .hasAuthority("ADMIN")
+                        
+                        .requestMatchers("/api/v1/reservas/*/reasignacion", "/api/v1/reservas/*/reasignar")
+                        .hasAnyAuthority("ADMIN", "EMPLEADO")
 
                         // Consultar la grilla de cocheras y la lista de
                         // visitantes es parte de operar: el personal lo

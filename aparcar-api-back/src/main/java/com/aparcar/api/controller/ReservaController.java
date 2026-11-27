@@ -1,5 +1,7 @@
 package com.aparcar.api.controller;
 
+import com.aparcar.api.dto.reserva.CocheraResponseDto;
+import com.aparcar.api.dto.reserva.ReservaReasignacionRequestDto;
 import com.aparcar.api.dto.reserva.ReservaRequestDto;
 import com.aparcar.api.dto.reserva.ReservaRecurrenteRequestDto;
 import com.aparcar.api.dto.reserva.ReservaResponseDto;
@@ -44,10 +46,26 @@ public class ReservaController {
         return ResponseEntity.ok(reservaService.notificaciones(authentication.getName()));
     }
 
+    
+    @GetMapping("/{id}/reasignacion")
+    public ResponseEntity<List<CocheraResponseDto>> cocherasParaReasignar(
+            @PathVariable UUID id, Authentication authentication) {
+        return ResponseEntity.ok(reservaService.cocherasParaReasignar(id, Roles.esPersonal(authentication)));
+    }
+
+    @PostMapping("/{id}/reasignar")
+    public ResponseEntity<ReservaResponseDto> reasignar(
+            @PathVariable UUID id, @Valid @RequestBody ReservaReasignacionRequestDto dto,
+            Authentication authentication) {
+        return ResponseEntity.ok(reservaService.reasignar(
+                id, dto.cocheraId(), authentication.getName(), Roles.esPersonal(authentication)));
+    }
+
     @PostMapping("/{id}/notificacion/leida")
     public ResponseEntity<ReservaResponseDto> leerNotificacion(@PathVariable UUID id, Authentication authentication) {
         return ResponseEntity.ok(reservaService.leerNotificacion(id, authentication.getName()));
     }
+
 
 
     @PostMapping

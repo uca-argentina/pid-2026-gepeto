@@ -33,6 +33,8 @@ export default function ReservasListado({
   // Si viene, agrega "Amonestar" a cada reserva. Lo pasa el panel del personal;
   // en el listado del visitante nunca llega, así que el botón no existe ahí.
   onAmonestar,
+  
+  onReasignar,
 }) {
   const esAdmin = modo === "admin";
   const id = useId();
@@ -198,7 +200,12 @@ export default function ReservasListado({
                           Amonestar
                         </button>
                       )}
-                      {/* Con el vehículo adentro ya no se cancela: se registra la salida. */}
+                      {onReasignar && reserva.estado === "CONFIRMADA" && reserva.cochera && (
+                        <button type="button" className={styles.boton} onClick={() => onReasignar(reserva)}>
+                          Reasignar
+                        </button>
+                      )}
+                      {/* chequear validacion*/}
                       {["CONFIRMADA", "LISTA_ESPERA"].includes(reserva.estado) && (
                         <button type="button" className={`${styles.boton} ${styles.cancelar}`}
                           disabled={cancelando !== null} onClick={() => cancelar(reserva)}>

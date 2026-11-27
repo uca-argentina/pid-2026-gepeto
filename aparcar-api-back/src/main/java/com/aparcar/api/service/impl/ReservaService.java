@@ -320,6 +320,64 @@ public class ReservaService implements IReservaService {
         return toResponseDto(reserva, requesterIsAdmin);
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public List<CocheraResponseDto> cocherasParaReasignar(UUID id, boolean requesterIsPersonal) {
+        if (!requesterIsPersonal) throw new AccessDeniedException("Solo el personal puede reasignar reservas.");
+        Reserva reserva = buscarPorId(id);
+        validarReasignable(reserva);
+        LocalDateTime ahora = reglasAcceso.ahora();
+        Cochera actual = reserva.getCochera();
+        return cocheraRepository.buscar(null, actual.getTipo(), CocheraEstado.HABILITADA).stream()
+                .filter(cochera -> !cochera.getId().equals(actual.getId()))
+                .filter(cochera -> cochera.getSector().equalsIgnoreCase(actual.getSector()))
+                .filter(cochera -> !estaOcupada(cochera, reserva.getDesde(), reserva.getHasta(), ahora))
+                .map(cochera -> new CocheraResponseDto(cochera.getId(), cochera.getNumero(), cochera.getSector(),
+                        cochera.getTipo(), cochera.getEstado(), null))
+                .toList();
+    }
+
+    @Override
+    @Transactional
+    public ReservaResponseDto reasignar(UUID id, UUID cocheraId, String requesterEmail, boolean requesterIsPersonal) {
+        if (!requesterIsPersonal) throw new AccessDeniedException("Solo el personal puede reasignar reservas.");
+        planificacion.bloquear();
+        Reserva reserva = buscarPorId(id);
+        validarReasignable(reserva);
+
+        Cochera actual = reserva.getCochera();
+        Cochera destino = cocheraRepository.findById(cocheraId)
+                .orElseThrow(() -> new NotFoundException("Cochera no encontrada."));
+        if (destino.getId().equals(actual.getId())) {
+            throw new ValidationException("La reserva ya esta asignada a esa cochera.");
+        }
+        if (destino.getEstado() != CocheraEstado.HABILITADA) {
+            throw new ValidationException("La cochera esta deshabilitada.");
+        }
+        if (destino.getTipo() != actual.getTipo() || !destino.getSector().equalsIgnoreCase(actual.getSector())) {
+            throw new ValidationException("La cochera destino tiene que ser del mismo tipo y sector que la actual.");
+        }
+        validarDisponibilidad(destino, reserva.getDesde(), reserva.getHasta(), reglasAcceso.ahora());
+
+        reserva.setCochera(destino);
+        reserva.registrarAccion(ReservaAccion.REASIGNACION, buscarActor(requesterEmail), true);
+        reservaRepository.save(reserva);
+        
+        planificacion.promover();
+        return toResponseDto(reserva, true);
+    }
+
+    
+    private void validarReasignable(Reserva reserva) {
+        if (reserva.getEstado() != ReservaEstado.CONFIRMADA || reserva.getCochera() == null) {
+            throw new ValidationException("Solo se puede reasignar una reserva confirmada.");
+        }
+        LocalDateTime ahora = reglasAcceso.ahora();
+        if (reglasAcceso.ingresoVencido(reserva, ahora) || !reserva.getHasta().isAfter(ahora)) {
+            throw new ValidationException("La reserva ya vencio o termino, no se puede reasignar.");
+        }
+    }
+
     /**
      * Un visitante solo puede reservar a su nombre, asi que para un USER el
      * visitanteId del request se ignora y se usa la cuenta autenticada. Solo el
@@ -440,13 +498,15 @@ public class ReservaService implements IReservaService {
      */
     private void validarDisponibilidad(Cochera cochera, LocalDateTime desde, LocalDateTime hasta,
                                        LocalDateTime ahora) {
-        boolean ocupada = reservaRepository.existeSolapadaEnCochera(
-                cochera.getId(), ReservaEstado.CONFIRMADA, desde, hasta)
-                || reservaRepository.existeEnCursoEnCochera(cochera.getId(), desde, hasta, ahora);
-        if (ocupada) {
+        if (estaOcupada(cochera, desde, hasta, ahora)) {
             throw new ValidationException(
                     "La cochera %s ya esta reservada en ese horario.".formatted(cochera.getNumero()));
         }
+    }
+
+    private boolean estaOcupada(Cochera cochera, LocalDateTime desde, LocalDateTime hasta, LocalDateTime ahora) {
+        return reservaRepository.existeSolapadaEnCochera(cochera.getId(), ReservaEstado.CONFIRMADA, desde, hasta)
+                || reservaRepository.existeEnCursoEnCochera(cochera.getId(), desde, hasta, ahora);
     }
 
     /** Un mismo vehiculo no puede estar ocupando dos cocheras a la vez. */

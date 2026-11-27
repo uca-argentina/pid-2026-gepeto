@@ -5,5 +5,6 @@ public enum ReservaAccion {
     CANCELACION,
     DESHABILITACION,
     INGRESO,
-    EGRESO
+    EGRESO,
+    REASIGNACION
 }

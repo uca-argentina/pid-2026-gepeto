@@ -12,6 +12,7 @@ import CotizacionReserva from "@/components/CotizacionReserva";
 import ConveniosCredenciales from "@/components/ConveniosCredenciales";
 import ModalCodigoAcceso from "@/components/ModalCodigoAcceso";
 import ModalAmonestacion from "@/components/ModalAmonestacion";
+import ModalReasignarReserva from "@/components/ModalReasignarReserva";
 import PatenteVisual from "@/components/PatenteVisual";
 import ReservasListado from "@/components/ReservasListado";
 import AvisoListaEspera from "@/components/AvisoListaEspera";
@@ -97,6 +98,8 @@ export default function ReservasContent({
   const [codigoRecienCreado, setCodigoRecienCreado] = useState(false);
   // La reserva sobre la que se está por aplicar una falta. Null = modal cerrado.
   const [reservaAmonestar, setReservaAmonestar] = useState(null);
+  
+  const [reservaReasignar, setReservaReasignar] = useState(null);
 
   // Si la cuenta del visitante está inhabilitada por faltas. Solo se consulta
   // del lado del visitante: el personal reserva a nombre de otro, y ahí el
@@ -586,6 +589,7 @@ export default function ReservasContent({
       <ReservasListado
         modo={esAdmin ? "admin" : "user"}
         onAmonestar={esAdmin ? setReservaAmonestar : undefined}
+        onReasignar={esAdmin ? setReservaReasignar : undefined}
         reservas={reservas}
         cargando={loadingReservas}
         error={errorReservas}
@@ -603,6 +607,18 @@ export default function ReservasContent({
           reserva={reservaAmonestar}
           onClose={() => setReservaAmonestar(null)}
           onAplicada={() => cargarReservas()}
+        />
+      )}
+
+      {reservaReasignar && (
+        <ModalReasignarReserva
+          reserva={reservaReasignar}
+          onClose={() => setReservaReasignar(null)}
+          onReasignada={() => {
+            cargarReservas();
+            disponibilidad.recargar();
+            onOcupacionCambiada?.();
+          }}
         />
       )}
 

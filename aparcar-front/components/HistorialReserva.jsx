@@ -6,16 +6,17 @@ const ACCION_ETIQUETA = {
   DESHABILITACION: "Deshabilitación por baja de cochera",
   INGRESO: "Ingreso registrado",
   EGRESO: "Egreso registrado",
+  REASIGNACION: "Reasignación de cochera",
 };
 
-/** Cómo se nombra a quien hizo el movimiento. */
+
 const ROL_ETIQUETA = {
   ADMIN: "Administrador",
   EMPLEADO: "Empleado",
   USER: "Usuario",
 };
 
-/** El backend solo incluye este historial en respuestas para administradores. */
+
 export default function HistorialReserva({ historial = [] }) {
   const tieneAlta = historial.some((movimiento) => movimiento.accion === "ALTA");
 
