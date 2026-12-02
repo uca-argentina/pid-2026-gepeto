@@ -329,6 +329,11 @@ public class ReservaService implements IReservaService {
         planificacion.bloquear();
         Reserva reserva = buscarPorId(id);
 
+
+        if (!reserva.getAutorizado().isEmpty() ){
+            throw new ValidationException(
+                    "Ya hay una persona autorizada para el retiro del vehiculo");
+        }
         // Con el vehiculo adentro no hay nada que cancelar: lo que corresponde
         // es registrar el egreso, que es lo que libera la cochera.
         /**
@@ -338,7 +343,7 @@ public class ReservaService implements IReservaService {
          * }
          */
 
-        
+
         reserva.setAutorizado(datosAutorizado);
         reservaRepository.save(reserva);
         planificacion.promover();

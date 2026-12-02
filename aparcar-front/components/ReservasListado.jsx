@@ -152,6 +152,13 @@ export default function ReservasListado({
                     </div>
                     <EstadoReservaBadge estado={reserva.estado} motivoCancelacion={reserva.motivoCancelacion} esAdmin={esAdmin} />
                   </div>
+                  <div className={styles.cabecera}>
+                    <div>
+                      <p className={styles.etiqueta}>{esAdmin ? "Autorizado retiro del Vehículo" : "Vehículo"}</p>
+                      <h3>{reserva.autorizado ?? "Sin nombre"}</h3>
+                    </div>
+                   
+                  </div>
 
                   <dl className={styles.datos}>
                     <div>

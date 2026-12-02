@@ -1,1 +1,8 @@
-EL DATO DNI Y NOMBRE NO SON OBLIGATORIOS EN LA BASE DE DATOS, POR LO QUE USARE EMAIL DATO ADICIONAL PARA AUTORIZAR LA RESERVA.
+El formato de ingreso no validado es NOMBRE+APELLIDO. Este ya se carga desde el front a la base de datos.
+
+
+Decidi hacerlo desde la ventana de VER RESERVAS ya que posee botones con funcionalidades similares y su comportamiento es replicable
+
+COSAS POR HACER:
+-Pasarlo a la pestana de CONTROL DE ACCESO
+-Verificar que no haya una autorizacion previa
