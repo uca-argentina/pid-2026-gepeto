@@ -68,4 +68,6 @@ public interface IReservaService {
      *                                                                   ni el dueño de la reserva.
      */
     ReservaResponseDto cancelar(UUID id, String requesterEmail, boolean requesterIsAdmin);
+
+    ReservaResponseDto autorizar(UUID id, String datosAutorizado, boolean requesterIsAdmin);
 }

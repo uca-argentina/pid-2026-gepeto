@@ -1,0 +1,15 @@
+databaseChangeLog:
+  - changeSet:
+      id: 018-autorizado
+      author: aparcar
+      changes:
+        - addColumn:
+            tableName: reservas
+            columns:
+              - column:
+                  name: autorizado
+                  type: varchar(200)
+      rollback:
+        - dropColumn:
+            tableName: reservas
+            columnName: autorizado

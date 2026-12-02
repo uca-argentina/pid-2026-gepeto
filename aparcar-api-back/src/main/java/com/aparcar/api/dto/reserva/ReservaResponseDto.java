@@ -39,6 +39,7 @@ public record ReservaResponseDto(
         /** Puntos usados, descuento, y puntos que suma o sumo al ingresar. */
         ReservaPuntosDto puntos,
         com.aparcar.api.dto.convenio.DescuentoConvenioDto convenio,
-        BigDecimal precioFinal
+        BigDecimal precioFinal,
+        String autorizado
 ) {
 }

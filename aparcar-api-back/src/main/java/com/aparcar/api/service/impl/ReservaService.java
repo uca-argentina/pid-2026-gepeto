@@ -140,6 +140,7 @@ public class ReservaService implements IReservaService {
         reserva.setRecurrenciaId(recurrenciaId);
         reserva.setPrecioTotal(cotizacion.total());
         reserva.setTipoTarifa(cotizacion.tipo());
+        reserva.setAutorizado(dto.getAutorizado());
         if (convenio != null) {
             reserva.setConvenioId(convenio.convenioId());
             reserva.setConvenioNombre(convenio.nombre());
@@ -315,6 +316,30 @@ public class ReservaService implements IReservaService {
         // Cancelada antes de usarla: los puntos canjeados vuelven.
         puntosService.reintegrar(reserva);
 
+        reservaRepository.save(reserva);
+        planificacion.promover();
+        return toResponseDto(reserva, requesterIsAdmin);
+    }
+
+
+
+    @Override
+    @Transactional
+    public ReservaResponseDto autorizar(UUID id, String datosAutorizado, boolean requesterIsAdmin) {
+        planificacion.bloquear();
+        Reserva reserva = buscarPorId(id);
+
+        // Con el vehiculo adentro no hay nada que cancelar: lo que corresponde
+        // es registrar el egreso, que es lo que libera la cochera.
+        /**
+         * if (reserva.getEstado() != ReservaEstado.EN_CURSO) {
+         * throw new ValidationException(
+         * "La reserva no esta en curso.");
+         * }
+         */
+
+        
+        reserva.setAutorizado(datosAutorizado);
         reservaRepository.save(reserva);
         planificacion.promover();
         return toResponseDto(reserva, requesterIsAdmin);
@@ -515,7 +540,7 @@ public class ReservaService implements IReservaService {
                                 movimiento.getActorEmail(), movimiento.getActorRol())).toList() : null,
                 reserva.getRecurrenciaId(), reserva.getConfirmadaDesdeEsperaAt(), reserva.getNotificacionLeidaAt(),
                 puntosService.deReserva(reserva), ConvenioService.deReserva(reserva),
-                reserva.getPrecioFinal() == null ? reserva.getPrecioTotal() : reserva.getPrecioFinal());
+                reserva.getPrecioFinal() == null ? reserva.getPrecioTotal() : reserva.getPrecioFinal(), reserva.getAutorizado());
     }
 
     /**

@@ -345,6 +345,24 @@ export default function ReservasContent({
       toast.error(err.response?.data?.message || "No se pudo cancelar la reserva.");
     }
   };
+  const autorizar = async (reserva) => {
+    const confirmado = window.prompt(
+      `¿Seguro que querés autorizar a alguien a retirar el vehiculo? Ingrese en el formato (NOMBRE+DNI): `, ""
+    );
+    if (!confirmado) {
+      return;
+    }
+
+    try {
+      await api.post(`/api/v1/reservas/${reserva.id}/autorizar?datosAutorizado=${encodeURIComponent(confirmado.trim())}`);
+      toast.success("Reserva autorizada correctamente");
+      await cargarReservas();
+      disponibilidad.recargar();
+      onOcupacionCambiada?.();
+    } catch (err) {
+      toast.error(err.response?.data?.message || "No se pudo asignar un autorizado a la reserva.");
+    }
+  };
 
   const sinVehiculos = !esAdmin && vehiculos.length === 0;
 
@@ -591,6 +609,7 @@ export default function ReservasContent({
         error={errorReservas}
         onReintentar={cargarReservas}
         onCancelar={cancelarReserva}
+        onAutorizar={autorizar}
         onVerCodigo={esAdmin ? undefined : (reserva) => {
           setCodigoRecienCreado(false);
           setReservaCodigo(reserva);

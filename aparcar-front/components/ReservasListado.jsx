@@ -29,7 +29,7 @@ const textoAcceso = (acceso) => {
  * `onVerCodigo`, si viene, agrega "Ver QR" a las reservas con código vigente.
  */
 export default function ReservasListado({
-  modo = "user", reservas, cargando, error, onReintentar, onCancelar, onVerCodigo,
+  modo = "user", reservas, cargando, error, onReintentar, onCancelar, onAutorizar, onVerCodigo,
   // Si viene, agrega "Amonestar" a cada reserva. Lo pasa el panel del personal;
   // en el listado del visitante nunca llega, así que el botón no existe ahí.
   onAmonestar,
@@ -203,6 +203,12 @@ export default function ReservasListado({
                         <button type="button" className={`${styles.boton} ${styles.cancelar}`}
                           disabled={cancelando !== null} onClick={() => cancelar(reserva)}>
                           {cancelando === reserva.id ? "Cancelando…" : "Cancelar"}
+                        </button>
+                      )}
+                      {reserva.estado == "CONFIRMADA" && onAutorizar && (
+                        <button type="button" className={styles.boton}
+                          onClick={() => onAutorizar(reserva)}>
+                          Autorizar
                         </button>
                       )}
                     </div>

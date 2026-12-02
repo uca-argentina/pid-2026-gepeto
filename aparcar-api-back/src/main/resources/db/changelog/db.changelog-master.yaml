@@ -33,3 +33,5 @@ databaseChangeLog:
       file: db/changelog/016-amonestaciones.yaml
   - include:
       file: db/changelog/017-convenios.yaml
+  - include:
+      file: db/changelog/018-autorizado.yaml

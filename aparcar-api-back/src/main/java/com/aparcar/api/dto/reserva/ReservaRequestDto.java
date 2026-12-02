@@ -47,6 +47,9 @@ public class ReservaRequestDto {
     @NotNull(message = "El fin de la reserva es obligatorio")
     private LocalDateTime hasta;
 
+    @Size(max= 200, message = "El fin de la reserva es obligatorio")
+    private String autorizado;
+
     /** Solo se compara: el servidor calcula siempre el importe definitivo. */
     private BigDecimal precioEsperado;
 

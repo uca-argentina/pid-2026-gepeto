@@ -127,6 +127,9 @@ public class Reserva {
     @Column(name = "puntos_reintegrados_at")
     private Instant puntosReintegradosAt;
 
+    @Column(name = "autorizado")
+    private String autorizado;
+
     /** Puntos de franja que sumo al registrar el ingreso (0 si no sumo). Null antes del ingreso. */
     @Column(name = "puntos_acreditados")
     private Integer puntosAcreditados;
